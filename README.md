@@ -2,6 +2,8 @@
 
 Real-time pitch shifter voor elke DAW (VST3, AU en Standalone), gebouwd naar het voorbeeld van FL Studio's **Pitch Shifter**.
 
+Site: https://dutchpuma.github.io/OGVPitchShifter/
+
 ## Bouwen
 
 Dubbelklik op **Build OGV Pitch Shifter.command**, of in Terminal:

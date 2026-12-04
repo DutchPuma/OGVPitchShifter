@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OGV Pitch Shifter — real-time pitch shifter voor elke DAW</title>
+<meta name="description" content="OGV Pitch Shifter is een pitch shifter als VST3/AU-plugin en losse app: een PSOLA-stem die een stem blijft, een granular-engine voor al het andere, een X/Y-pad en een delay die meeschuift.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-dot"></span>
+      OGV&nbsp;Pitch&nbsp;Shifter
+    </a>
+    <nav class="nav-links">
+      <a href="#wat">Wat het doet</a>
+      <a href="#engines">De engines</a>
+      <a href="#gebruiken">Gebruiken</a>
+      <a href="#bouwen">Bouwen</a>
+      <a href="https://github.com/DutchPuma/OGVPitchShifter" class="ghost">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="eyebrow">VST3 · AU · losse app &nbsp;—&nbsp; macOS 11+</p>
+      <h1>Omhoog zonder<br><span class="mint">chipmunk.</span></h1>
+      <p class="lead">
+        Eén pitch-schuif, twee engines. <em>Voice</em> verschuift een stem zonder dat het een
+        stripfiguur wordt, <em>Music</em> doet samples, synths en drums. Alles te sturen met
+        één X/Y-pad en met de delay die je echo's mee laat shiften.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/DutchPuma/OGVPitchShifter">Bekijk op GitHub</a>
+        <a class="btn" href="#bouwen">Zelf bouwen</a>
+      </div>
+      <p class="fineprint">Geen installer nodig: je bouwt hem in één commando vanaf de bron.</p>
+    </div>
+
+    <figure class="mock" aria-label="Indruk van het venster van OGV Pitch Shifter">
+      <svg viewBox="0 0 720 430" role="img" aria-labelledby="mocktitle">
+        <title id="mocktitle">Het venster: links de tabs Voice en Music met de pitch-schuif, in het midden de X/Y-pad met spectrogram, rechts de knoppen Formant en Formant Correction, onderin de delay met feedback en mix.</title>
+        <defs>
+          <clipPath id="scherm"><rect x="1" y="1" width="718" height="428" rx="14"/></clipPath>
+          <clipPath id="pad"><rect x="140" y="70" width="296" height="244" rx="10"/></clipPath>
+          <radialGradient id="spec1" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#3df2c4" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#3df2c4" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="spec2" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffb547" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#ffb547" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect x="1" y="1" width="718" height="428" rx="14" fill="#121821" stroke="#1e2733"/>
+
+        <g clip-path="url(#scherm)" font-family="ui-sans-serif, system-ui, sans-serif">
+
+          <!-- bovenbalk -->
+          <rect x="1" y="1" width="718" height="46" fill="#0f141b"/>
+          <rect x="18" y="14" width="152" height="20" rx="5" fill="#1a2230" stroke="#2c3848"/>
+          <text x="28" y="28" font-size="11" fill="#e8eef5">Octave Up</text>
+          <path d="M160 21 l-4 4 l4 4" fill="none" stroke="#8695a8" stroke-width="1.6"/>
+          <path d="M168 21 l4 4 l-4 4" fill="none" stroke="#8695a8" stroke-width="1.6"/>
+          <text x="234" y="28" font-size="11" fill="#8695a8">C4 &middot; +0 st</text>
+          <text x="700" y="28" font-size="10" fill="#8695a8" text-anchor="end">19 presets</text>
+
+          <!-- tabs -->
+          <rect x="16" y="74" width="66" height="26" rx="6" fill="#3df2c4"/>
+          <text x="49" y="91" font-size="10" font-weight="700" fill="#04120d" text-anchor="middle">VOICE</text>
+          <rect x="16" y="106" width="66" height="26" rx="6" fill="#1a2230" stroke="#2c3848"/>
+          <text x="49" y="123" font-size="10" font-weight="700" fill="#8695a8" text-anchor="middle">MUSIC</text>
+
+          <!-- pitch-schuif -->
+          <text x="100" y="64" font-size="9" font-weight="700" fill="#8695a8" text-anchor="middle" letter-spacing="1">PITCH</text>
+          <rect x="97" y="74" width="6" height="216" rx="3" fill="#2c3848"/>
+          <path d="M86 74 V290 M114 74 V290" stroke="#1e2733" stroke-width="1" stroke-dasharray="1 8"/>
+          <path d="M84 182 H116" stroke="#8695a8" stroke-width="1"/>
+          <rect x="97" y="164" width="6" height="18" fill="#3df2c4"/>
+          <rect x="87" y="158" width="26" height="12" rx="4" fill="#e8eef5"/>
+          <path d="M92 164 H108" stroke="#3df2c4" stroke-width="2"/>
+          <text x="100" y="300" font-size="10" fill="#3df2c4" text-anchor="middle">+2 st</text>
+
+          <!-- X/Y-pad met spectrogram -->
+          <rect x="140" y="70" width="296" height="244" rx="10" fill="#0b0f14" stroke="#1e2733"/>
+          <g clip-path="url(#pad)">
+            <ellipse cx="196" cy="256" rx="88" ry="46" fill="url(#spec2)"/>
+            <ellipse cx="256" cy="196" rx="92" ry="52" fill="url(#spec1)"/>
+            <ellipse cx="348" cy="132" rx="76" ry="44" fill="url(#spec1)"/>
+            <ellipse cx="392" cy="228" rx="70" ry="38" fill="url(#spec2)"/>
+            <g stroke="#1e2733" stroke-width="1">
+              <path d="M214 70 V314 M288 70 V314 M362 70 V314 M436 70 V314"/>
+              <path d="M140 131 H436 M140 192 H436 M140 253 H436"/>
+            </g>
+            <path d="M296 70 V314" stroke="#3df2c4" stroke-width="1" stroke-dasharray="3 4" opacity=".45"/>
+            <path d="M140 166 H436" stroke="#3df2c4" stroke-width="1" stroke-dasharray="3 4" opacity=".45"/>
+          </g>
+          <circle cx="296" cy="166" r="13" fill="none" stroke="#3df2c4" stroke-width="1" opacity=".35"/>
+          <circle cx="296" cy="166" r="6.5" fill="#3df2c4"/>
+          <text x="288" y="306" font-size="9" fill="#8695a8" text-anchor="middle" letter-spacing="1">FORMANT</text>
+          <text x="152" y="192" font-size="9" fill="#8695a8" text-anchor="middle" letter-spacing="1" transform="rotate(-90 152 192)">PITCH</text>
+
+          <!-- knoppen rechts -->
+          <text x="500" y="92" font-size="9" font-weight="700" fill="#8695a8" text-anchor="middle" letter-spacing="1">FORMANT</text>
+          <circle cx="500" cy="132" r="28" fill="#1a2230" stroke="#1e2733"/>
+          <path d="M480.2 151.8 A 28 28 0 1 1 519.8 151.8" fill="none" stroke="#2c3848" stroke-width="6" stroke-linecap="round"/>
+          <path d="M480.2 151.8 A 28 28 0 0 1 510.7 106.1" fill="none" stroke="#3df2c4" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="500" cy="132" r="18" fill="#0f141b"/>
+          <text x="500" y="182" font-size="10" fill="#8695a8" text-anchor="middle">+2 st</text>
+
+          <text x="620" y="92" font-size="9" font-weight="700" fill="#8695a8" text-anchor="middle" letter-spacing="1">FORMANT CORR</text>
+          <circle cx="620" cy="132" r="28" fill="#1a2230" stroke="#1e2733"/>
+          <path d="M600.2 151.8 A 28 28 0 1 1 639.8 151.8" fill="none" stroke="#2c3848" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="620" cy="132" r="18" fill="#0f141b"/>
+          <text x="620" y="182" font-size="10" fill="#8695a8" text-anchor="middle">0%</text>
+
+          <!-- comboboxen -->
+          <text x="452" y="204" font-size="8" font-weight="700" fill="#8695a8" letter-spacing="1">PITCH MODE</text>
+          <rect x="452" y="209" width="118" height="22" rx="5" fill="#1a2230" stroke="#1e2733"/>
+          <text x="462" y="224" font-size="10" fill="#e8eef5">Relative</text>
+          <path d="M556 218 l4 4 l4 -4" fill="none" stroke="#3df2c4" stroke-width="1.4"/>
+
+          <text x="580" y="204" font-size="8" font-weight="700" fill="#8695a8" letter-spacing="1">DETECTOR</text>
+          <rect x="580" y="209" width="118" height="22" rx="5" fill="#1a2230" stroke="#1e2733"/>
+          <text x="590" y="224" font-size="10" fill="#e8eef5">Accurate</text>
+          <path d="M684 218 l4 4 l4 -4" fill="none" stroke="#3df2c4" stroke-width="1.4"/>
+
+          <text x="452" y="246" font-size="8" font-weight="700" fill="#8695a8" letter-spacing="1">ANALYSIS</text>
+          <rect x="452" y="251" width="118" height="22" rx="5" fill="#1a2230" stroke="#1e2733"/>
+          <text x="462" y="266" font-size="10" fill="#e8eef5">Left+Right</text>
+          <path d="M556 260 l4 4 l4 -4" fill="none" stroke="#3df2c4" stroke-width="1.4"/>
+
+          <text x="580" y="246" font-size="8" font-weight="700" fill="#8695a8" letter-spacing="1">ABS NOTE</text>
+          <rect x="580" y="251" width="118" height="22" rx="5" fill="#1a2230" stroke="#1e2733"/>
+          <text x="590" y="266" font-size="10" fill="#e8eef5">C5</text>
+          <path d="M684 260 l4 4 l4 -4" fill="none" stroke="#3df2c4" stroke-width="1.4"/>
+
+          <text x="452" y="306" font-size="9" fill="#8695a8">Spectrum Medium &middot; Mono uit</text>
+
+          <!-- onderbalk: delay en mix -->
+          <rect x="1" y="330" width="718" height="98" fill="#0f141b"/>
+          <path d="M1 330 H719" stroke="#1e2733"/>
+
+          <text x="110" y="352" font-size="9" font-weight="700" fill="#8695a8" text-anchor="middle" letter-spacing="1">DELAY</text>
+          <circle cx="110" cy="382" r="22" fill="#1a2230" stroke="#1e2733"/>
+          <path d="M94.4 397.6 A 22 22 0 1 1 125.6 397.6" fill="none" stroke="#2c3848" stroke-width="5" stroke-linecap="round"/>
+          <path d="M94.4 397.6 A 22 22 0 0 1 92.2 369.1" fill="none" stroke="#3df2c4" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="110" cy="382" r="14" fill="#0f141b"/>
+          <text x="110" y="420" font-size="10" fill="#8695a8" text-anchor="middle">320 ms</text>
+
+          <rect x="146" y="352" width="26" height="22" rx="5" fill="#3df2c4"/>
+          <text x="159" y="368" font-size="11" font-weight="700" fill="#04120d" text-anchor="middle">T</text>
+          <text x="159" y="392" font-size="8" fill="#8695a8" text-anchor="middle">sync</text>
+
+          <rect x="186" y="352" width="118" height="22" rx="5" fill="#1a2230" stroke="#1e2733"/>
+          <text x="196" y="367" font-size="10" fill="#e8eef5">Pre</text>
+          <path d="M290 361 l4 4 l4 -4" fill="none" stroke="#3df2c4" stroke-width="1.4"/>
+          <text x="245" y="392" font-size="8" fill="#8695a8" text-anchor="middle" letter-spacing="1">DELAY MODE</text>
+
+          <rect x="316" y="352" width="104" height="22" rx="5" fill="#1a2230" stroke="#1e2733"/>
+          <text x="326" y="367" font-size="10" fill="#e8eef5">1/4 beat</text>
+          <path d="M404 361 l4 4 l4 -4" fill="none" stroke="#3df2c4" stroke-width="1.4"/>
+          <text x="368" y="392" font-size="8" fill="#8695a8" text-anchor="middle" letter-spacing="1">BEATS</text>
+
+          <text x="470" y="352" font-size="9" font-weight="700" fill="#8695a8" text-anchor="middle" letter-spacing="1">FEEDBACK</text>
+          <circle cx="470" cy="382" r="22" fill="#1a2230" stroke="#1e2733"/>
+          <path d="M454.4 397.6 A 22 22 0 1 1 485.6 397.6" fill="none" stroke="#2c3848" stroke-width="5" stroke-linecap="round"/>
+          <path d="M454.4 397.6 A 22 22 0 0 1 455.7 365.3" fill="none" stroke="#3df2c4" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="470" cy="382" r="14" fill="#0f141b"/>
+          <text x="470" y="420" font-size="10" fill="#8695a8" text-anchor="middle">35%</text>
+
+          <text x="598" y="352" font-size="9" font-weight="700" fill="#8695a8" text-anchor="middle" letter-spacing="1">MIX</text>
+          <circle cx="598" cy="382" r="22" fill="#1a2230" stroke="#1e2733"/>
+          <path d="M582.4 397.6 A 22 22 0 1 1 613.6 397.6" fill="none" stroke="#2c3848" stroke-width="5" stroke-linecap="round"/>
+          <path d="M582.4 397.6 A 22 22 0 0 1 598 360" fill="none" stroke="#3df2c4" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="598" cy="382" r="14" fill="#0f141b"/>
+          <text x="598" y="420" font-size="10" fill="#8695a8" text-anchor="middle">50%</text>
+        </g>
+      </svg>
+      <figcaption>Links de engine, in het midden de pad met spectrogram, rechts de knoppen, onderin delay en mix.</figcaption>
+    </figure>
+  </section>
+
+  <section id="wat" class="wrap section">
+    <h2>Wat het doet</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Een stem blijft een stem</h3>
+        <p>De Voice-engine is pitch-synchroon (PSOLA): per stembandtrilling wordt een stukje
+           geknipt en opnieuw neergelegd. Formanten en adem blijven staan, dus geen chipmunk.</p>
+      </article>
+      <article class="card">
+        <h3>Granular voor de rest</h3>
+        <p>De Music-engine schuift met korrels over een delay-lijn, netjes aan elkaar gelijmd
+           (WSOLA). Voor samples, synths, drums en hele mixes — zonder latency.</p>
+      </article>
+      <article class="card">
+        <h3>Eén hand op de pad</h3>
+        <p>Pitch verticaal, Formant of Duration horizontaal, met het spectrogram erachter.
+           Linksklik glijdt, rechtsklik springt, dubbelklik zet alles terug op nul.</p>
+      </article>
+      <article class="card">
+        <h3>Vloeiend of per halve toon</h3>
+        <p>De pitch-schuif pauzeert bij elke halve toon, zoals in FL Studio. Via de pad schuif
+           je juist traploos tussen die stappen door.</p>
+      </article>
+      <article class="card">
+        <h3>Echo's die meeschuiven</h3>
+        <p>Delay in milliseconden of in tellen met <kbd>T</kbd> erbij. <em>Pre</em> shiften de
+           echo's telkens verder — een trap omhoog of omlaag — <em>Post</em> shiften ze in één keer.</p>
+      </article>
+      <article class="card">
+        <h3>19 presets</h3>
+        <p>Octave Up en Down, Chipmunk, Monster, Small en Big Voice, Harmony 3rd en 5th,
+           Robot C5, Rising en Falling Echo, Music Shimmer, Granular Glitch, Tremolo Grains.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="engines" class="wrap section">
+    <h2>De twee engines</h2>
+    <p class="lead-small">
+      De tabs links kiezen de engine; ze draaien nooit tegelijk. De pitch-schuif, de delay en de
+      mix gelden voor allebei.
+    </p>
+    <div class="tabel-wrap">
+      <table class="tabel">
+        <thead>
+          <tr><th>Regelaar</th><th>Voice</th><th>Music</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pitch</td><td>&minus;12 tot +12 halve tonen</td><td>&minus;12 tot +12 halve tonen</td></tr>
+          <tr><td>Formant</td><td>&minus;12 tot +12: groter of kleiner</td><td class="leeg">—</td></tr>
+          <tr><td>Formant Correction</td><td>0% natuurlijk, 100% schuift mee</td><td class="leeg">—</td></tr>
+          <tr><td>Duration</td><td class="leeg">—</td><td>10 tot 500 ms per korrel</td></tr>
+          <tr><td>Density</td><td class="leeg">—</td><td>1 = tremolo, 2 = 50% overlap, tot 8</td></tr>
+          <tr><td>Jitter / Rand</td><td class="leeg">—</td><td>willekeurige timing / startpositie</td></tr>
+          <tr><td>Pitch mode</td><td>Relative, of Absolute naar C4, C5 of C6</td><td class="leeg">—</td></tr>
+          <tr><td>Pitch detector</td><td>Fast (28 ms) of Accurate (56 ms)</td><td class="leeg">—</td></tr>
+          <tr><td>Analysis channel</td><td>Left, Right of Left+Right</td><td class="leeg">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="gebruiken" class="wrap section">
+    <h2>Zo gebruik je hem</h2>
+    <ol class="steps">
+      <li>
+        <span class="num">1</span>
+        <div>
+          <h3>Zet hem op de track</h3>
+          <p>Sleep OGV Pitch Shifter op de mixer-track van je zang of je sample, of open de losse
+             app en kies daar je audio-ingang.</p>
+        </div>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <div>
+          <h3>Kies Voice of Music</h3>
+          <p>Zang en spraak: <em>Voice</em>. Iets anders: <em>Music</em>. Bij Voice mag je de
+             detector op Fast zetten voor rap en spraak, op Accurate voor lang aangehouden noten.</p>
+        </div>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <div>
+          <h3>Schuif en sleep</h3>
+          <p>Trek de pitch-schuif of sleep de stip in de pad. Zet de mix op 50% voor een tweede
+             stem naast het origineel, of op 100% voor alleen het geschoven signaal.</p>
+        </div>
+      </li>
+    </ol>
+    <p class="note">
+      Presets staan in het vakje linksboven, met <code>&lt;</code> en <code>&gt;</code> ernaast om
+      er snel doorheen te bladeren. Alles wat je instelt gaat mee in het project.
+    </p>
+  </section>
+
+  <section id="bouwen" class="wrap section">
+    <h2>Bouwen</h2>
+    <p class="lead-small">
+      Nodig zijn macOS 11 of nieuwer, de Xcode Command Line Tools en CMake. JUCE hoef je niet
+      apart te installeren: staat hij niet in <code>~/JUCE</code>, dan wordt JUCE 8 vanzelf
+      opgehaald.
+    </p>
+    <pre class="code"><code><span class="line"><span class="cmd">xcode-select --install</span><span class="c"> # alleen als je die nog niet hebt</span></span><span class="line"><span class="cmd">brew install cmake</span><span class="c"> # alleen als je die nog niet hebt</span></span><span class="line leeg"></span><span class="line"><span class="cmd breed">git clone https://github.com/<wbr>DutchPuma/OGVPitchShifter.git</span></span><span class="line"><span class="cmd">cd OGVPitchShifter</span></span><span class="line"><span class="cmd">bash build.sh</span></span></code></pre>
+    <p class="lead-small">
+      Daarna staat de VST3 in <code>~/Library/Audio/Plug-Ins/VST3/</code>, de AU in
+      <code>~/Library/Audio/Plug-Ins/Components/</code> en de losse app in de build-map.
+      In FL Studio: <em>Options &rarr; Manage plugins &rarr; Find more plugins</em>.
+    </p>
+    <ul class="bullets">
+      <li><code>bash build.sh --release</code> — universele build voor Apple Silicon en Intel, met LTO.</li>
+      <li><code>bash build.sh /pad/naar/JUCE</code> — heb je JUCE al ergens staan.</li>
+      <li>Installer voor een andere Mac: dubbelklik <em>Maak Installer.command</em>, of draai
+          <code>./installer/mac/make_installer.sh</code>. Die zet een <code>.pkg</code> in
+          <code>dist/</code>, met keuze uit VST3, AU en de app.</li>
+      <li>De DSP staat los van JUCE in <code>Source/DSP/</code>; <code>tests/render_test.cpp</code>
+          test hem zonder DAW en zonder GUI.</li>
+    </ul>
+  </section>
+
+  <section id="goed" class="wrap section">
+    <h2>Goed om te weten</h2>
+    <div class="twocol">
+      <ul class="bullets">
+        <li>Voice heeft ongeveer 54 ms latency en meldt dat aan de DAW, zodat alles op tijd blijft.
+            Music heeft geen latency.</li>
+        <li>Voice werkt per stem: lead, adlib, double. Voor akkoorden of een hele mix gebruik je Music.</li>
+        <li>Op pitch 0 gaat het signaal onbewerkt door.</li>
+      </ul>
+      <ul class="bullets">
+        <li>De losse app vraagt om microfoontoegang, zodat je hem ook zonder DAW kunt gebruiken.</li>
+        <li>Logic ziet de AU niet meteen? Draai <code>killall -9 AudioComponentRegistrar</code> en
+            open Logic opnieuw.</li>
+        <li>De AU is een effect (kAudioUnitType_Effect); hij staat dus tussen je effecten, niet bij de
+            instrumenten.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>OGV Pitch Shifter. <span class="soft">VST3 · AU · Standalone, macOS 11+.</span></p>
+    <p><a href="https://github.com/DutchPuma/OGVPitchShifter">github.com/DutchPuma/OGVPitchShifter</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
